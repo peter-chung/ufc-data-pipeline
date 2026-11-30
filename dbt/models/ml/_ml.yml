@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: ml_fighter_fights
+    description: >
+      One row per fighter per fight (completed and upcoming) from that
+      fighter's side, with this fight's own numbers (strikes, takedowns,
+      control, result) and flags that count only completed fights. The
+      building block for ml_fighter_prefight's running totals; ml/ also reads
+      it for recency-weighted rates. Never a model input itself: these are the
+      fight's results.
+    columns:
+      - name: fight_id
+        data_tests:
+          - not_null
+      - name: fighter_id
+        data_tests:
+          - not_null
+
+  - name: ml_fighter_prefight
+    description: >
+      One row per fighter per fight (completed and upcoming) with that
+      fighter's UFC record and per-minute stats from strictly earlier fights.
+      Built from per-fight rows rather than dim_fighters' career stats, which
+      are as of today and would leak each fight's own result into its
+      features. Rates are null until a fighter has a fight with stats.
+    columns:
+      - name: fight_id
+        data_tests:
+          - not_null
+      - name: fighter_id
+        data_tests:
+          - not_null
+      - name: corner
+        description: 1 = red (fct_fights.fighter_1), 2 = blue (fighter_2).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+      - name: prior_fights
+        description: Completed UFC fights before this one (any result).
+
+  - name: ml_fight_features
+    description: >
+      One row per fight with the red and blue corners' pre-fight features side
+      by side (red_* / blue_*), physical attributes as of fight night, and the
+      label. Read by ml/ (training, backtest and nightly predictions).
+    columns:
+      - name: fight_id
+        data_tests:
+          - unique
+          - not_null
+      - name: red_won
+        description: 1 if the red corner won, 0 if blue did; null for draws, no contests and upcoming fights.
+      - name: red_pre_ufc_wins
+        description: >
+          Pro wins outside the UFC (ufcstats profile record minus UFC wins; same
+          for losses and the blue_ columns). The profile is as of today, with
+          no dates, so non-UFC fights after or between UFC stints are counted
+          as if they came before every UFC fight.

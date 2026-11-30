@@ -1,5 +1,6 @@
 # Daily pipeline: scrape ufcstats → load BigQuery raw → dbt build (refresh
-# views + tests) → trigger mma-scrape's Postgres sync.
+# views + tests) → fight predictions (ml/predict.py) → trigger mma-scrape's
+# Postgres sync.
 #
 # Started by cron-job.org through GitHub's workflow_dispatch API (instead of a
 # `schedule:` trigger, which GitHub disables after 60 days without commits on a
@@ -55,6 +56,14 @@ jobs:
           DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci
         run: dbt build
 
+      # Retrains the model and scores upcoming fights. A failure here shouldn't
+      # hold back the night's fresh data, so the sync still runs; the last step
+      # fails the job afterwards so it's not missed.
+      - name: Fight predictions
+        id: predictions
+        continue-on-error: true
+        run: python -m ml.predict
+
       - name: Keep scraped JSON
         if: always()
         uses: actions/upload-artifact@v7
@@ -71,3 +80,9 @@ jobs:
           curl --silent --show-error --fail-with-body --max-time 120 \
             -X POST -H "x-api-key: ${{ secrets.MMA_SCRAPE_SYNC_KEY }}" \
             https://mma-events-api.vercel.app/sync
+
+      - name: Fail if predictions failed
+        if: steps.predictions.outcome == 'failure'
+        run: |
+          echo "::error::Fight predictions failed; see the 'Fight predictions' step."
+          exit 1
