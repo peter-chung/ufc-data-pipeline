@@ -50,6 +50,8 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2]
+                # corner is an integer; unquoted so BigQuery compares INT64 to INT64.
+                quote: false
       - name: round
         description: "1-based round number."
         data_tests:
