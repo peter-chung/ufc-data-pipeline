@@ -127,3 +127,19 @@ models:
         description: "UFC-only record — see wins."
       - name: no_contests
         description: "UFC-only record — see wins."
+
+  - name: fct_fight_rounds
+    description: "One row per fighter per round of each fight: the same landed/attempted strike and takedown breakdown as fct_fights, split by round. Carries event_date and event_status for filtering like fct_fights. Fights without detailed stats (mostly older ones) have null stat columns."
+    columns:
+      - name: fight_round_id
+        description: "Primary key: fight_id, corner and round joined with '-'."
+        data_tests:
+          - unique
+          - not_null
+      - name: fight_id
+        description: "Foreign key to fct_fights."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_fights')
+                field: fight_id
