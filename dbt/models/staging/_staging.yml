@@ -29,8 +29,36 @@ models:
               arguments:
                 values: ['completed', 'upcoming', 'cancelled']
 
+  - name: stg_events__fight_rounds
+    description: "One row per fighter per round, unnested from raw.ufcstats_events' per-round stat rows (round not null). Same stat parsing as stg_events__fights, at round grain."
+    columns:
+      - name: fight_round_id
+        description: "Primary key: fight_id, corner and round joined with '-'."
+        data_tests:
+          - unique
+          - not_null
+      - name: fight_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_events__fights')
+                field: fight_id
+      - name: corner
+        description: "1 for fighter_1 (red corner), 2 for fighter_2 (blue corner)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+      - name: round
+        description: "1-based round number."
+        data_tests:
+          - not_null
+      - name: control_time_seconds
+        description: "Null when ufcstats shows '--' (no control time recorded), not zero seconds."
+
   - name: stg_events__fights
-    description: "One row per fight, unnested from raw.ufcstats_events. Only the fight-totals stat row (round = null) per fighter is used here; per-round breakdowns exist in the source but aren't modeled at this grain."
+    description: "One row per fight, unnested from raw.ufcstats_events. Only the fight-totals stat row (round = null) per fighter is used here; per-round breakdowns are in stg_events__fight_rounds."
     columns:
       - name: fight_id
         description: "Primary key for each fight."
