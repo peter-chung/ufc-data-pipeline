@@ -16,3 +16,9 @@ PLANNING.md
 # Potential credential files
 *-key.json
 service-account*.json
+
+# dbt's anonymous usage id, written next to whichever profiles.yml is used
+.user.yml
+
+# pytest
+.pytest_cache/

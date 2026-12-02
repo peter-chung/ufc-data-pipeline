@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# Tests import the project's packages (scrapers, ml, warehouse) from the repo root.
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = [
+    # Third-party deprecations, not ours: bs4's lxml builder and scikit-learn's solver options.
+    "ignore:The 'strip_cdata' option:DeprecationWarning",
+    "ignore:Unknown solver options:scipy.optimize.OptimizeWarning",
+]
