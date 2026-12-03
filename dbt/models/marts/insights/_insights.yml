@@ -1,0 +1,40 @@
+version: 2
+
+# Small aggregate tables behind fyte-center's /insights page. mma-scrape syncs
+# each one into fightcenter.insights as a JSON array of its rows.
+models:
+  - name: insight_finish_methods_by_year
+    description: "Share of UFC fights ending by KO/TKO, submission or decision, per year since 2001."
+    columns:
+      - name: year
+        data_tests: [unique, not_null]
+      - name: is_partial_year
+        description: "True for the current year, which is still in progress."
+
+  - name: insight_finish_rate_by_division
+    description: "Share of fights ending inside the distance by weight class, last five years, divisions with 100+ fights."
+    columns:
+      - name: weight_class
+        data_tests: [unique, not_null]
+
+  - name: insight_physical_edges
+    description: "How often the fighter with the longer reach, or the younger fighter, wins, by the size of the gap. Since 2001."
+    columns:
+      - name: insight_row_id
+        data_tests: [unique, not_null]
+      - name: edge
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["reach", "age"]
+
+  - name: insight_striking_volume
+    description: "How often the fighter who landed more significant strikes won: by finish method, and by rounds out-landed in three-round decisions. Since 2001."
+    columns:
+      - name: insight_row_id
+        data_tests: [unique, not_null]
+      - name: chart
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["method", "rounds"]
