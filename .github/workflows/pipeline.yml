@@ -1,6 +1,6 @@
 # Daily pipeline: scrape ufcstats → load BigQuery raw → dbt build (refresh
-# views + tests) → fight predictions (ml/predict.py) → trigger mma-scrape's
-# Postgres sync.
+# views + tests) → source freshness → fight predictions (ml/predict.py) →
+# trigger mma-scrape's Postgres sync, passing the dbt results along.
 #
 # Started by cron-job.org through GitHub's workflow_dispatch API (instead of a
 # `schedule:` trigger, which GitHub disables after 60 days without commits on a
@@ -50,11 +50,23 @@ jobs:
           mkdir -p data/raw
           python run_pipeline.py
 
+      # run_results.json is copied aside: the freshness check below overwrites it.
       - name: dbt build
         working-directory: dbt
         env:
           DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci
-        run: dbt build
+        run: |
+          dbt build
+          cp target/run_results.json target/build_results.json
+
+      # How recently the scraper loaded data (see _sources.yml). Reported on
+      # fyte-center's status page; never holds back the night's data.
+      - name: dbt source freshness
+        working-directory: dbt
+        continue-on-error: true
+        env:
+          DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci
+        run: dbt source freshness
 
       # Retrains the model and scores upcoming fights. A failure here shouldn't
       # hold back the night's fresh data, so the sync still runs; the last step
@@ -75,10 +87,15 @@ jobs:
 
       # /sync answers 500 if the ESPN segment step had problems, which fails
       # this step (and GitHub emails). cron-job.org's 6 AM /sync is the backup.
+      # The body (dbt results, freshness, this run's id) is saved with the
+      # sync's run record for fyte-center's status page.
       - name: Trigger mma-scrape sync
         run: |
+          python dbt_run_summary.py dbt/target/build_results.json dbt/target/sources.json > sync_body.json
+          cat sync_body.json
           curl --silent --show-error --fail-with-body --max-time 120 \
             -X POST -H "x-api-key: ${{ secrets.MMA_SCRAPE_SYNC_KEY }}" \
+            -H "Content-Type: application/json" --data @sync_body.json \
             https://mma-events-api.vercel.app/sync
 
       - name: Fail if predictions failed

@@ -8,4 +8,10 @@ sources:
       - name: ufcstats_events
       - name: ufcstats_fighter_profiles
       - name: ufcstats_upcoming_index
-        description: "Snapshot of ufcstats' upcoming-events page, one row per listed event per pipeline run (same loaded_at within a run). Used to detect events that dropped off the schedule."
+        description: "Snapshot of ufcstats' upcoming-events page, one row per listed event per pipeline run (same loaded_at within a run). Used to detect events that dropped off the schedule. Reloaded on every run (the other raw tables only when something changes), so its freshness is the scraper's heartbeat."
+        config:
+          # loaded_at is an ISO-8601 string, so cast it for dbt's freshness check.
+          loaded_at_field: "safe_cast(loaded_at as timestamp)"
+          freshness:
+            warn_after: { count: 36, period: hour }
+            error_after: { count: 72, period: hour }
