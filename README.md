@@ -79,7 +79,7 @@ Raw scrapes are appended to BigQuery as nested JSON: each event holds its fights
 
 ## The prediction model
 
-Logistic regression on red-minus-blue feature differences (`ml/model.py`, `ml/features.py`):
+Logistic regression on red-minus-blue feature differences (`ml/model.py`, `ml/features.py`). It trains on fights from 2001 on: earlier UFC Stats pages have few per-fight stats, and the sport looked little like today's, with no weight classes and with tournaments. The model's features:
 - **Ratings:** Elo, updated fight by fight.
 - **Recent form:** recency-weighted strike and grappling rates, where each earlier fight counts half as much as one two fights later.
 - **Record:** career and pro record.
