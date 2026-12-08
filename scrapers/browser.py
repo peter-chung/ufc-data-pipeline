@@ -11,6 +11,8 @@ import traceback
 from contextlib import contextmanager
 
 from bs4 import BeautifulSoup
+
+from scrapers.ufcstats.parsing import absolute_url
 from playwright.sync_api import (
     Playwright,
 )
@@ -41,7 +43,20 @@ def new_browser(playwright: Playwright, headless: bool = True):
         browser.close()
 
 
+def _wait_until_filled_in(page, timeout_ms):
+    """Since late November 2026 ufcstats fills its list pages in after the
+    table first appears: reading at that point got about 140 of 800+ events.
+    Waiting for the network to go quiet gets the whole page. If it never
+    does, read what's there rather than fail."""
+    try:
+        page.wait_for_load_state("networkidle", timeout=timeout_ms)
+    except PlaywrightTimeoutError:
+        print(f"Page never went network-idle, reading it as is: {page.url}")
+
+
 def goto_ufcstats(page, url, wait_selector="table", timeout_ms=20000):
+    # A relative link ("/event-details/...") can't be navigated to directly.
+    url = absolute_url(url)
     last_error = None
 
     for _ in range(MAX_RETRY_ATTEMPTS):
@@ -49,6 +64,7 @@ def goto_ufcstats(page, url, wait_selector="table", timeout_ms=20000):
         try:
             page.goto(url, wait_until="domcontentloaded")
             page.wait_for_selector(wait_selector, timeout=timeout_ms)
+            _wait_until_filled_in(page, timeout_ms)
         except PlaywrightTimeoutError as e:
             print(e)
             last_error = e

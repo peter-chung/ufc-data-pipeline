@@ -2,7 +2,14 @@
 
 from bs4 import BeautifulSoup
 
-from scrapers.ufcstats.event_scraper import _apply_stat_row, _iter_round_rows, _put_in_corner_order
+import pytest
+
+from scrapers.ufcstats.event_scraper import (
+    _apply_stat_row,
+    _iter_round_rows,
+    _put_in_corner_order,
+    check_scrape_succeeded,
+)
 from scrapers.ufcstats.models import Fight, FighterRef, FighterRoundStats
 
 ROUND_HEAD = "b-fight-details__table-row b-fight-details__table-row_type_head"
@@ -48,6 +55,33 @@ def test_iter_round_rows_numbers_each_round_from_its_marker():
     rows = list(_iter_round_rows(table))
 
     assert [round_number for round_number, _ in rows] == [1, 2]
+
+
+def test_iter_round_rows_reads_round_markers_that_are_tbodys():
+    # ufcstats' markup since late November 2026: the "Round N" markers are
+    # tbodys, holding a single header cell, not theads.
+    table = BeautifulSoup(
+        f"""<table>
+              <thead class="b-fight-details__table-head_rnd"><tr><th>Fighter</th></tr></thead>
+              <tbody class="b-fight-details__table-row_type_head"><tr><th colspan="10">Round 1</th></tr></tbody>
+              <tbody>{stat_row('19 of 28', '7 of 20')}</tbody>
+              <tbody class="b-fight-details__table-row_type_head"><tr><th colspan="10">Round 2</th></tr></tbody>
+              <tbody>{stat_row('25 of 40', '15 of 31')}</tbody>
+            </table>""",
+        "lxml",
+    ).table
+
+    rows = list(_iter_round_rows(table))
+
+    assert [round_number for round_number, _ in rows] == [1, 2]
+    assert all(row.find("td") is not None for _, row in rows)
+
+
+def test_check_scrape_succeeded_fails_only_when_every_event_failed():
+    check_scrape_succeeded(scraped=7, attempted=8)  # one flaky page: fine
+    check_scrape_succeeded(scraped=0, attempted=0)  # nothing to do: fine
+    with pytest.raises(RuntimeError, match="All 8 event pages failed"):
+        check_scrape_succeeded(scraped=0, attempted=8)
 
 
 def test_apply_stat_row_assigns_each_value_to_its_fighter():
