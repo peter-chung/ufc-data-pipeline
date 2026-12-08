@@ -6,7 +6,10 @@ from tqdm import tqdm
 from scrapers.browser import goto_ufcstats, new_browser
 from scrapers.ufcstats.models import FighterProfile, FightHistoryEntry
 from scrapers.ufcstats.parsing import (
+    absolute_url,
     extract_id_from_href,
+    fight_row_link,
+    fight_rows,
     parse_label_value_box,
     parse_stacked_cell,
 )
@@ -31,7 +34,7 @@ def scrape_fighter_index(page, letter: str) -> list[tuple[str, str, str, str, st
 
         first_name = tds[0].get_text(strip=True)
         last_name = tds[1].get_text(strip=True)
-        link = link_tag["href"]
+        link = absolute_url(link_tag["href"])
         fighter_id = extract_id_from_href(link)
 
         wins = tds[7].get_text(strip=True)
@@ -81,8 +84,8 @@ def scrape_fighter_detail(
     table = soup.find("table", class_="b-fight-details__table")
     fight_history = []
 
-    for row in table.find_all("tr", attrs={"data-link": True}):
-        fight_link = row["data-link"]
+    for row in fight_rows(table):
+        fight_link = absolute_url(fight_row_link(row))
         fight_id = extract_id_from_href(fight_link)
         tds = row.find_all("td")
 
@@ -106,9 +109,9 @@ def scrape_fighter_detail(
                 fight_link=fight_link,
                 opponent_id=ids[opponent_index],
                 opponent_name=fighter_links[opponent_index].get_text(strip=True),
-                opponent_link=fighter_links[opponent_index]["href"],
+                opponent_link=absolute_url(fighter_links[opponent_index]["href"]),
                 event_name=event_values[0],
-                event_link=event_link_tag["href"] if event_link_tag else None,
+                event_link=absolute_url(event_link_tag["href"]) if event_link_tag else None,
                 event_date_raw=event_values[1],
                 result=tds[0].get_text(strip=True),
                 knockdowns=kd_values[self_index],

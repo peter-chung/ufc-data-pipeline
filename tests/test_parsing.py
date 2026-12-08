@@ -3,7 +3,10 @@
 from bs4 import BeautifulSoup
 
 from scrapers.ufcstats.parsing import (
+    absolute_url,
     extract_id_from_href,
+    fight_row_link,
+    fight_rows,
     parse_fight_metadata,
     parse_label_value_box,
     parse_stacked_cell,
@@ -73,3 +76,27 @@ def test_parse_fight_metadata_reads_inline_and_trailing_values():
         "Time": "4:58",
         "Details": "Punch to Head At Distance",
     }
+
+
+def test_absolute_url_resolves_ufcstats_relative_links():
+    # Since late November 2026 ufcstats links relatively.
+    assert absolute_url("/event-details/a1bf037613180253") == "http://ufcstats.com/event-details/a1bf037613180253"
+    assert absolute_url("http://ufcstats.com/fight-details/87d2") == "http://ufcstats.com/fight-details/87d2"
+    assert absolute_url(None) is None
+
+
+def test_fight_rows_accept_the_new_and_old_link_attributes():
+    table = soup(
+        """<table>
+             <tr><th>Fighter</th></tr>
+             <tr data-href="/fight-details/new1"><td>a</td></tr>
+             <tr data-link="http://ufcstats.com/fight-details/old1"><td>b</td></tr>
+           </table>"""
+    ).table
+
+    rows = fight_rows(table)
+
+    assert [fight_row_link(row) for row in rows] == [
+        "/fight-details/new1",
+        "http://ufcstats.com/fight-details/old1",
+    ]

@@ -6,7 +6,10 @@ from tqdm import tqdm
 from scrapers.browser import goto_ufcstats, new_browser
 from scrapers.ufcstats.models import Event, Fight, FighterRef, FighterRoundStats
 from scrapers.ufcstats.parsing import (
+    absolute_url,
     extract_id_from_href,
+    fight_row_link,
+    fight_rows,
     parse_fight_metadata,
     parse_label_value_box,
     parse_stacked_cell,
@@ -58,7 +61,7 @@ def scrape_event_index(page, url=COMPLETED_EVENTS_URL) -> list[tuple[str, str, s
                 continue
 
         name = event_link.get_text(strip=True)
-        link = event_link["href"]
+        link = absolute_url(event_link["href"])
         event_id = extract_id_from_href(link)
 
         events.append((event_id, name, link))
@@ -77,8 +80,8 @@ def scrape_event_detail(page, event_id, name, link, completed) -> Event:
     table = soup.find("table", class_="b-fight-details__table")
     fights = []
 
-    for row in table.find_all("tr", attrs={"data-link": True}):
-        fight_link = row["data-link"]
+    for row in fight_rows(table):
+        fight_link = absolute_url(fight_row_link(row))
         fight_id = extract_id_from_href(fight_link)
         tds = row.find_all("td")
 
@@ -86,12 +89,12 @@ def scrape_event_detail(page, event_id, name, link, completed) -> Event:
         fighter_1 = FighterRef(
             id=extract_id_from_href(fighter_links[0]["href"]),
             name=fighter_links[0].get_text(strip=True),
-            link=fighter_links[0]["href"],
+            link=absolute_url(fighter_links[0]["href"]),
         )
         fighter_2 = FighterRef(
             id=extract_id_from_href(fighter_links[1]["href"]),
             name=fighter_links[1].get_text(strip=True),
-            link=fighter_links[1]["href"],
+            link=absolute_url(fighter_links[1]["href"]),
         )
 
         weight_class = tds[6].get_text(strip=True) or None
@@ -121,20 +124,23 @@ def _iter_round_rows(table):
     """Yield (round_number, row) for each data row in a stat table.
 
     Handles both the simple tables (one header + one body, round=None
-    throughout) and the per-round tables (a normal header with an empty
-    body, then repeated "Round N" marker theads each followed by a tbody
-    holding that round's single data row) with the same logic.
+    throughout) and the per-round tables (a header, then repeated "Round N"
+    markers each followed by a tbody holding that round's single data row)
+    with the same logic.
     """
     round_number = None
 
     for child in table.find_all(["thead", "tbody"], recursive=False):
-        if child.name == "thead":
-            if "b-fight-details__table-row_type_head" in (child.get("class") or []):
-                text = child.get_text(strip=True)
-                round_number = int("".join(ch for ch in text if ch.isdigit()))
-        else:
+        # The "Round N" markers were theads until late November 2026 and are
+        # tbodys since; either way they carry this class.
+        if "b-fight-details__table-row_type_head" in (child.get("class") or []):
+            digits = "".join(ch for ch in child.get_text(strip=True) if ch.isdigit())
+            if digits:
+                round_number = int(digits)
+        elif child.name == "tbody":
             row = child.find("tr")
-            if row is not None:
+            # Skip empty bodies and anything without data cells.
+            if row is not None and row.find("td") is not None:
                 yield round_number, row
 
 
@@ -280,9 +286,21 @@ def run_event_scrape(
                 except Exception:
                     tqdm.write(f"Failed on event: {name} ({event_id})")
                     traceback.print_exc()
-            print("Event scrape completed")
+            print(f"Event scrape completed: {len(events)} of {len(targets)} events")
+            check_scrape_succeeded(len(events), len(targets))
 
             return events, upcoming_index
+
+
+def check_scrape_succeeded(scraped: int, attempted: int) -> None:
+    """Fail the run when every event page failed. One flaky page is only
+    logged, but none at all means ufcstats changed under the scraper (as in
+    late November 2026, when it silently stopped updating for 12 days while
+    every run still reported success)."""
+    if attempted and not scraped:
+        raise RuntimeError(
+            f"All {attempted} event pages failed to scrape; ufcstats' pages may have changed"
+        )
 
 
 if __name__ == "__main__":

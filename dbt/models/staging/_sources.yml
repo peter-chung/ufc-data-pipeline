@@ -6,9 +6,15 @@ sources:
     schema: raw # BigQuery dataset
     tables:
       - name: ufcstats_events
+        description: "One row per scraped event per run: new completed events once, and every upcoming event on every run. So it's reloaded nightly while the event pages scrape; its freshness catches the case where the index pages still load but every event page fails (as from late November 2026, when ufcstats changed its markup)."
+        config:
+          loaded_at_field: "safe_cast(loaded_at as timestamp)"
+          freshness:
+            warn_after: { count: 36, period: hour }
+            error_after: { count: 72, period: hour }
       - name: ufcstats_fighter_profiles
       - name: ufcstats_upcoming_index
-        description: "Snapshot of ufcstats' upcoming-events page, one row per listed event per pipeline run (same loaded_at within a run). Used to detect events that dropped off the schedule. Reloaded on every run (the other raw tables only when something changes), so its freshness is the scraper's heartbeat."
+        description: "Snapshot of ufcstats' upcoming-events page, one row per listed event per pipeline run (same loaded_at within a run). Used to detect events that dropped off the schedule. Reloaded on every run, so its freshness is the scraper's heartbeat for the index pages."
         config:
           # loaded_at is an ISO-8601 string, so cast it for dbt's freshness check.
           loaded_at_field: "safe_cast(loaded_at as timestamp)"
