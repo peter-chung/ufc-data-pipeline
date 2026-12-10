@@ -1,0 +1,37 @@
+version: 2
+
+# Flat, labelled tables behind the Tableau Public dashboard. tableau/update_sheet.py
+# writes each to a tab of a Google Sheet after every nightly run; Tableau Public
+# refreshes from that Sheet daily.
+models:
+  - name: tableau_fights
+    description: "One row per completed fight since 2001: event and location, weight class, corners, winner, method, timing, both corners' key stats, and the model's prediction (pre-fight where one was logged, else backtest)."
+    columns:
+      - name: fight_id
+        data_tests: [unique, not_null]
+      - name: method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["KO/TKO", "Submission", "Decision", "Disqualification", "Other"]
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Winner", "Draw", "No Contest", "Unknown"]
+      - name: prediction_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Pre-fight", "Backtest"]
+
+  - name: tableau_fighter_fights
+    description: "One row per fighter per completed fight since 2001, from that fighter's side: result, strikes landed and absorbed, takedowns, control time, age at the fight, reach and stance."
+    columns:
+      - name: fighter_fight_id
+        data_tests: [unique, not_null]
+      - name: result
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Win", "Loss", "Draw", "No Contest", "Unknown"]
