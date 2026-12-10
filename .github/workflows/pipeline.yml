@@ -1,6 +1,7 @@
 # Daily pipeline: scrape ufcstats → load BigQuery raw → dbt build (refresh
 # views + tests) → source freshness → fight predictions (ml/predict.py) →
-# trigger mma-scrape's Postgres sync, passing the dbt results along.
+# trigger mma-scrape's Postgres sync, passing the dbt results along →
+# refresh the Tableau Public dashboard's Google Sheet.
 #
 # Started by cron-job.org through GitHub's workflow_dispatch API (instead of a
 # `schedule:` trigger, which GitHub disables after 60 days without commits on a
@@ -97,6 +98,15 @@ jobs:
             -X POST -H "x-api-key: ${{ secrets.MMA_SCRAPE_SYNC_KEY }}" \
             -H "Content-Type: application/json" --data @sync_body.json \
             https://mma-events-api.vercel.app/sync
+
+      # Refreshes the Google Sheet behind the Tableau Public dashboard
+      # (tableau/update_sheet.py). Optional: it runs after the site's sync and
+      # never fails the run; without the TABLEAU_SHEET_ID secret it skips.
+      - name: Update Tableau sheet
+        continue-on-error: true
+        env:
+          TABLEAU_SHEET_ID: ${{ secrets.TABLEAU_SHEET_ID }}
+        run: python -m tableau.update_sheet
 
       - name: Fail if predictions failed
         if: steps.predictions.outcome == 'failure'

@@ -60,6 +60,7 @@ Raw scrapes are appended to BigQuery as nested JSON: each event holds its fights
 | marts | `dim_fighters` | One row per fighter: physicals, career rates, UFC record |
 | ml | `ml_fighter_fights`, `ml_fighter_prefight`, `ml_fight_features` | Each fighter's state *going into* each fight (no lookahead) |
 | marts/insights | `insight_*` (4 models) | Small aggregates behind the site's [insights page](https://fyte-center.vercel.app/insights) |
+| marts/tableau | `tableau_fights`, `tableau_fighter_fights` | Flat, labelled tables for the Tableau Public dashboard (see below) |
 
 **Incremental scraping.** Completed events already in the warehouse are skipped; only new and upcoming events are scraped. Fighter profiles are re-scraped only when a fighter's record has changed, or when they just fought. A nightly run takes about 4 minutes.
 
@@ -109,6 +110,25 @@ The site's [model record](https://fyte-center.vercel.app/model) page shows its c
   - Every run, failed or not, is recorded on the status page.
 - **Concurrency:** runs never overlap (`concurrency: pipeline`).
 
+## Tableau feed
+
+Tableau Public can't connect to BigQuery, but it can read a Google Sheet and refresh from it daily. So after each nightly sync, `tableau/update_sheet.py` writes the two `tableau_*` models to a Google Sheet, one tab each:
+- **`Fights`:** one row per fight since 2001, with event, location, method, timing, both corners' stats and the model's prediction.
+- **`Fighter Fights`:** one row per fighter per fight, for per-fighter analysis.
+
+**How it's written**
+- **Headers:** plain English ("Event Date").
+- **Dates:** real Sheets dates, so Tableau types them correctly.
+- **Grid:** each tab is resized to fit exactly.
+- **Non-blocking:** the step never fails the nightly run.
+
+**Setup:**
+1. Share the Sheet, as Editor, with the pipeline's service account.
+2. Enable the Google Sheets API on the project.
+3. Store the Sheet's ID as the `TABLEAU_SHEET_ID` repository secret. Without it, the step skips.
+
+`python -m tableau.update_sheet --dry-run` prints row counts and a sample without writing.
+
 ## Repository layout
 
 ```
@@ -119,6 +139,7 @@ ml/                  features, the model, nightly predictions and backtest
 tests/               pytest suite
 run_pipeline.py      scrape and load (the workflow's first step)
 dbt_run_summary.py   summarises each dbt run for the status page
+tableau/             writes the Tableau tables to the dashboard's Google Sheet
 ```
 
 ## Running it locally

@@ -21,3 +21,13 @@ sources:
           freshness:
             warn_after: { count: 36, period: hour }
             error_after: { count: 72, period: hour }
+
+  # Written by ml/predict.py (not dbt), read by the Tableau feed.
+  - name: ml
+    database: ufc-data-pipeline
+    schema: analytics
+    tables:
+      - name: fight_predictions
+        description: "Replaced each run: upcoming predictions, and backtest predictions for fights since the backtest cutoff."
+      - name: fight_predictions_log
+        description: "Appended each run: that night's upcoming predictions, a record of what the model said before each fight."

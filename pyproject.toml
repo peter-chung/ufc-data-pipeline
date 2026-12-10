@@ -6,4 +6,5 @@ filterwarnings = [
     # Third-party deprecations, not ours: bs4's lxml builder and scikit-learn's solver options.
     "ignore:The 'strip_cdata' option:DeprecationWarning",
     "ignore:Unknown solver options:scipy.optimize.OptimizeWarning",
+    "ignore:The 'generic' unit for NumPy timedelta:DeprecationWarning",
 ]
