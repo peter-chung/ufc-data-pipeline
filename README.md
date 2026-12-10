@@ -127,7 +127,7 @@ Tableau Public can't connect to BigQuery, but it can read a Google Sheet and ref
 2. Enable the Google Sheets API on the project.
 3. Store the Sheet's ID as the `TABLEAU_SHEET_ID` repository secret. Without it, the step skips.
 
-`python -m tableau.update_sheet --dry-run` prints row counts and a sample without writing.
+`python -m tableau.update_sheet --dry-run` prints row counts and a sample without writing. The dashboard itself is built by hand in Tableau Public: see the [build guide](docs/tableau-build-guide.md).
 
 ## Repository layout
 
