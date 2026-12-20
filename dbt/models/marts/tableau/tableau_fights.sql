@@ -49,6 +49,8 @@ select
     f.event_city as city,
     f.event_state as state,
     f.event_country as country,
+    c.latitude,
+    c.longitude,
     f.weight_class,
     if(starts_with(f.weight_class, 'Women'), 'Women', 'Men') as division,
     f.fight_order = 0 as main_event,
@@ -98,3 +100,6 @@ select
     end as model_correct
 from fights as f
 left join predictions as p on p.fight_id = f.fight_id
+-- City-centre coordinates for Tableau's map (dbt/seeds/venue_city_coords.csv).
+left join {{ ref('venue_city_coords') }} as c
+    on c.country = f.event_country and c.city = f.event_city

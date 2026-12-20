@@ -24,6 +24,16 @@ models:
           - accepted_values:
               arguments:
                 values: ["Pre-fight", "Backtest"]
+      - name: latitude
+        description: "City-centre latitude of the event's city, from the venue_city_coords seed."
+        data_tests:
+          # A new host city needs a row in dbt/seeds/venue_city_coords.csv.
+          # Warn rather than fail, so a new venue never holds back the night's data.
+          - not_null:
+              config:
+                severity: warn
+      - name: longitude
+        description: "City-centre longitude of the event's city, from the venue_city_coords seed."
 
   - name: tableau_fighter_fights
     description: "One row per fighter per completed fight since 2001, from that fighter's side: result, strikes landed and absorbed, takedowns, control time, age at the fight, reach and stance."
