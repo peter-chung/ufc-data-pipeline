@@ -113,7 +113,7 @@ The site's [model record](https://fyte-center.vercel.app/model) page shows its c
 ## Tableau feed
 
 Tableau Public can't connect to BigQuery, but it can read a Google Sheet and refresh from it daily. So after each nightly sync, `tableau/update_sheet.py` writes the two `tableau_*` models to a Google Sheet, one tab each:
-- **`Fights`:** one row per fight since 2001, with event, location, method, timing, both corners' stats and the model's prediction.
+- **`Fights`:** one row per fight since 2001, with event, location (with city coordinates from the `venue_city_coords` seed), method, timing, both corners' stats and the model's prediction.
 - **`Fighter Fights`:** one row per fighter per fight, for per-fighter analysis.
 
 **How it's written**

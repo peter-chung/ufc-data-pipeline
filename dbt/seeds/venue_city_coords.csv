@@ -1,0 +1,170 @@
+country,city,latitude,longitude
+Argentina,Buenos Aires,-34.6037,-58.3816
+Australia,Adelaide,-34.9285,138.6007
+Australia,Brisbane,-27.4698,153.0251
+Australia,Gold Coast,-28.0167,153.4000
+Australia,Melbourne,-37.8136,144.9631
+Australia,Perth,-31.9523,115.8613
+Australia,Sydney,-33.8688,151.2093
+Azerbaijan,Baku,40.4093,49.8671
+Brazil,Barueri,-23.5057,-46.8790
+Brazil,Belem,-1.4558,-48.4902
+Brazil,Belo Horizonte,-19.9167,-43.9345
+Brazil,Brasilia,-15.7939,-47.8828
+Brazil,Curitiba,-25.4284,-49.2733
+Brazil,Fortaleza,-3.7319,-38.5267
+Brazil,Goiania,-16.6869,-49.2648
+Brazil,Jaragua do Sul,-26.4851,-49.0713
+Brazil,Natal,-5.7945,-35.2110
+Brazil,Porto Alegre,-30.0346,-51.2177
+Brazil,Rio de Janeiro,-22.9068,-43.1729
+Brazil,Sao Paulo,-23.5505,-46.6333
+Brazil,Uberlandia,-18.9186,-48.2772
+Canada,Calgary,51.0447,-114.0719
+Canada,Edmonton,53.5461,-113.4938
+Canada,Halifax,44.6488,-63.5752
+Canada,Moncton,46.0878,-64.7782
+Canada,Montreal,45.5017,-73.5673
+Canada,Ottawa,45.4215,-75.6972
+Canada,Quebec City,46.8139,-71.2080
+Canada,Saskatoon,52.1332,-106.6700
+Canada,Toronto,43.6532,-79.3832
+Canada,Vancouver,49.2827,-123.1207
+Canada,Winnipeg,49.8951,-97.1384
+Chile,Santiago,-33.4489,-70.6693
+China,Beijing,39.9042,116.4074
+China,Macau,22.1987,113.5439
+China,Shanghai,31.2304,121.4737
+China,Shenzhen,22.5431,114.0579
+Croatia,Zagreb,45.8150,15.9819
+Czech Republic,Prague,50.0755,14.4378
+Denmark,Copenhagen,55.6761,12.5683
+France,Paris,48.8566,2.3522
+Germany,Berlin,52.5200,13.4050
+Germany,Cologne,50.9375,6.9603
+Germany,Hamburg,53.5511,9.9937
+Germany,Oberhausen,51.4963,6.8638
+Ireland,Dublin,53.3498,-6.2603
+Japan,Chiba,35.6074,140.1065
+Japan,Saitama,35.8617,139.6455
+Japan,Tokyo,35.6762,139.6503
+Japan,Yokohama,35.4437,139.6380
+Mexico,Mexico City,19.4326,-99.1332
+Mexico,Monterrey,25.6866,-100.3161
+Netherlands,Rotterdam,51.9244,4.4777
+New Zealand,Auckland,-36.8485,174.7633
+Philippines,Manila,14.5995,120.9842
+Poland,Gdansk,54.3520,18.6466
+Poland,Krakow,50.0647,19.9450
+Puerto Rico,San Juan,18.4655,-66.1057
+Qatar,Doha,25.2854,51.5310
+Russia,Moscow,55.7558,37.6173
+Russia,Saint Petersburg,59.9311,30.3609
+Saudi Arabia,Riyadh,24.7136,46.6753
+Serbia,Belgrade,44.7866,20.4489
+Singapore,Kallang,1.3100,103.8714
+Singapore,Singapore,1.2903,103.8519
+South Korea,Busan,35.1796,129.0756
+South Korea,Seoul,37.5665,126.9780
+Sweden,Stockholm,59.3293,18.0686
+USA,Albany,42.6526,-73.7562
+USA,Albuquerque,35.0844,-106.6504
+USA,Anaheim,33.8366,-117.9143
+USA,Atlanta,33.7490,-84.3880
+USA,Atlantic City,39.3643,-74.4229
+USA,Auburn Hills,42.6875,-83.2341
+USA,Augusta,33.4735,-82.0105
+USA,Austin,30.2672,-97.7431
+USA,Baltimore,39.2904,-76.6122
+USA,Bangor,44.8016,-68.7712
+USA,Bay St. Louis,30.3088,-89.3301
+USA,Birmingham,33.5186,-86.8104
+USA,Boise,43.6150,-116.2023
+USA,Bossier City,32.5160,-93.7321
+USA,Boston,42.3601,-71.0589
+USA,Brooklyn,40.6782,-73.9442
+USA,Broomfield,39.9205,-105.0867
+USA,Buffalo,42.8864,-78.8784
+USA,Casper,42.8666,-106.3131
+USA,Cedar Rapids,41.9779,-91.6656
+USA,Charlotte,35.2271,-80.8431
+USA,Chicago,41.8781,-87.6298
+USA,Cincinnati,39.1031,-84.5120
+USA,Cleveland,41.4993,-81.6944
+USA,Columbus,39.9612,-82.9988
+USA,Dallas,32.7767,-96.7970
+USA,Denver,39.7392,-104.9903
+USA,Des Moines,41.5868,-93.6250
+USA,Detroit,42.3314,-83.0458
+USA,Dothan,31.2232,-85.3905
+USA,Duluth,34.0029,-84.1446
+USA,East Rutherford,40.8340,-74.0971
+USA,Elmont,40.7009,-73.7129
+USA,Fairfax,38.8462,-77.3064
+USA,Fayetteville,35.0527,-78.8784
+USA,Fort Campbell,36.6634,-87.4774
+USA,Fresno,36.7378,-119.7871
+USA,Glendale,33.5387,-112.1860
+USA,Greenville,34.8526,-82.3940
+USA,Hidalgo,26.1003,-98.2631
+USA,Hollywood,26.0112,-80.1495
+USA,Houston,29.7604,-95.3698
+USA,Indianapolis,39.7684,-86.1581
+USA,Inglewood,33.9617,-118.3531
+USA,Jacksonville,30.3322,-81.6557
+USA,Kansas City,39.0997,-94.5786
+USA,Killeen,31.1171,-97.7278
+USA,Lake Charles,30.2266,-93.2174
+USA,Las Vegas,36.1699,-115.1398
+USA,Ledyard,41.4398,-72.0170
+USA,Lincoln,40.8136,-96.7026
+USA,Los Angeles,34.0522,-118.2437
+USA,Louisville,38.2527,-85.7585
+USA,Memphis,35.1495,-90.0490
+USA,Miami,25.7617,-80.1918
+USA,Milwaukee,43.0389,-87.9065
+USA,Minneapolis,44.9778,-93.2650
+USA,Mobile,30.6954,-88.0399
+USA,Nashville,36.1627,-86.7816
+USA,New Orleans,29.9511,-90.0715
+USA,New York City,40.7128,-74.0060
+USA,Newark,40.7357,-74.1724
+USA,Norfolk,36.8508,-76.2859
+USA,Oakland,37.8044,-122.2712
+USA,Oklahoma City,35.4676,-97.5164
+USA,Omaha,41.2565,-95.9345
+USA,Orlando,28.5383,-81.3792
+USA,Philadelphia,39.9526,-75.1652
+USA,Phoenix,33.4484,-112.0740
+USA,Pittsburgh,40.4406,-79.9959
+USA,Portland,45.5152,-122.6784
+USA,Raleigh,35.7796,-78.6382
+USA,Rio Rancho,35.2328,-106.6630
+USA,Rochester,43.1566,-77.6088
+USA,Rosemont,41.9953,-87.8845
+USA,Sacramento,38.5816,-121.4944
+USA,Salt Lake City,40.7608,-111.8910
+USA,San Antonio,29.4241,-98.4936
+USA,San Diego,32.7157,-117.1611
+USA,San Jose,37.3382,-121.8863
+USA,Seattle,47.6062,-122.3321
+USA,Sioux Falls,43.5446,-96.7311
+USA,St. Louis,38.6270,-90.1994
+USA,Sunrise,26.1669,-80.2564
+USA,Tampa,27.9506,-82.4572
+USA,Tulsa,36.1540,-95.9928
+USA,Uncasville,41.4348,-72.1098
+USA,Uniondale,40.7004,-73.5929
+USA,Utica,43.1009,-75.2327
+USA,Washington,38.9072,-77.0369
+USA,Wichita,37.6872,-97.3301
+United Arab Emirates,Abu Dhabi,24.4539,54.3773
+United Kingdom,Belfast,54.5973,-5.9301
+United Kingdom,Birmingham,52.4862,-1.8904
+United Kingdom,Glasgow,55.8642,-4.2518
+United Kingdom,Liverpool,53.4084,-2.9916
+United Kingdom,London,51.5072,-0.1276
+United Kingdom,Manchester,53.4808,-2.2426
+United Kingdom,Newcastle,54.9783,-1.6178
+United Kingdom,Nottingham,52.9548,-1.1581
+Uruguay,Montevideo,-34.9011,-56.1645
