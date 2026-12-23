@@ -116,6 +116,8 @@ Tableau Public can't connect to BigQuery, but it can read a Google Sheet and ref
 - **`Fights`:** one row per fight since 2001, with event, location (with city coordinates from the `venue_city_coords` seed), method, timing, both corners' stats and the model's prediction.
 - **`Fighter Fights`:** one row per fighter per fight, for per-fighter analysis.
 
+The Sheet feeds **[UFC Explorer](https://public.tableau.com/app/profile/peter.chung3936/viz/UFCExplorer/UFCExplorer)** on Tableau Public. It maps where the UFC fights, tracks how fights end by year, compares weight classes and plots fighter styles, with shared filters and click-to-filter across every view.
+
 **How it's written**
 - **Headers:** plain English ("Event Date").
 - **Dates:** real Sheets dates, so Tableau types them correctly.
