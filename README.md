@@ -11,7 +11,7 @@ The data engineering and machine learning behind **[FyteCenter](https://fyte-cen
 5. hands everything to the site's database
 
 - **Scale:** every UFC fight since 1994. That's 9,000+ fights, 4,600+ fighters and 42,000+ per-round stat lines.
-- **Data quality:** 49 dbt checks run nightly, plus a freshness check on the scraper.
+- **Data quality:** 63 dbt checks run nightly, plus a freshness check on the scraper.
 - **Model:** 63.5% accuracy on 1,538 fights it never saw, against 54.8% for always picking the red corner.
 - **Monitoring:** run history and data freshness are public on the site's [pipeline status page](https://fyte-center.vercel.app/status).
 
@@ -26,7 +26,7 @@ flowchart LR
     subgraph gha["ufc-data-pipeline · GitHub Actions"]
         direction TB
         scrape["Playwright scraper<br/>ufcstats.com"] --> raw[("BigQuery<br/>raw")]
-        raw --> dbt["dbt build<br/>staging → marts<br/>49 tests + freshness"]
+        raw --> dbt["dbt build<br/>staging → marts<br/>63 tests + freshness"]
         dbt --> marts[("BigQuery<br/>analytics")]
         marts --> ml["ML: retrain + score<br/>upcoming fights"]
         ml --> marts
@@ -66,7 +66,7 @@ Raw scrapes are appended to BigQuery as nested JSON: each event holds its fights
 
 ## Data quality
 
-- **dbt tests (49):**
+- **dbt tests (63):**
   - **Keys:** unique, not-null keys on every model.
   - **Values:** accepted values for statuses, corners and methods.
   - **Relationships:** fights → events → fighters.
